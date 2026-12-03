@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#059669">
+  <title>時間學習｜日本語学習</title>
+  <link rel="stylesheet" href="../../assets/css/common.css">
+  <link rel="stylesheet" href="time.css">
+  <script src="../../assets/js/storage.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="btn btn-sm" href="../../index.html">← 首頁</a>
+    <div class="title"><h1>時間學習</h1></div>
+    <button id="theme-toggle" class="btn btn-sm" type="button" aria-label="切換深色／淺色模式"></button>
+  </header>
+
+  <main class="container">
+    <div class="toggles" role="group" aria-label="顯示設定">
+      <label><input type="checkbox" data-show="kana" checked> 平假名</label>
+      <label><input type="checkbox" data-show="romaji" checked> 羅馬拼音</label>
+      <label><input type="checkbox" data-show="zh" checked> 中文意思</label>
+    </div>
+    <div class="toggles"><label>日文顯示
+      <select id="jmode">
+        <option value="full">漢字＋讀音</option>
+        <option value="kana">只顯示假名</option>
+        <option value="hide">隱藏日文</option>
+      </select></label></div>
+    <p id="speech-msg" class="notice" role="status"></p>
+
+    <section id="stage" class="card stage">
+      <svg id="clock" viewBox="0 0 200 200" role="img" aria-label="類比時鐘"></svg>
+      <div id="digital" class="digital" aria-live="polite"></div>
+    </section>
+
+    <!-- 自由學習 -->
+    <section id="panel-free" class="panel">
+      <div class="card controls">
+        <label>小時 <select id="sel-hour"></select></label>
+        <label>分鐘 <select id="sel-min"></select></label>
+        <button id="btn-now" class="btn" type="button">目前時間</button>
+        <button id="btn-random" class="btn" type="button">隨機時間</button>
+      </div>
+      <div id="free-readings"></div>
+    </section>
+
+    <!-- 隨機測驗 -->
+    <section id="panel-quiz" class="panel" hidden>
+      <div class="card controls">
+        <p class="muted">看著時鐘，試著用日文說出時間，再查看答案。</p>
+        <button id="quiz-reveal" class="btn btn-primary" type="button">查看答案</button>
+        <span id="quiz-judge" hidden>
+          <button id="quiz-right" class="btn" type="button">✅ 答對了</button>
+          <button id="quiz-wrong" class="btn" type="button">❌ 答錯了</button>
+        </span>
+        <button id="quiz-next" class="btn btn-primary" type="button" hidden>下一題</button>
+      </div>
+      <div id="quiz-readings" hidden></div>
+    </section>
+
+    <!-- 聽力練習 -->
+    <section id="panel-listen" class="panel" hidden>
+      <div class="card controls">
+        <p class="muted">聽日文，輸入你聽到的時間（24 小時制）。</p>
+        <button id="l-play" class="btn" type="button">▶ 重新播放</button>
+        <button id="l-slow" class="btn" type="button">🐢 慢速播放</button>
+        <button id="l-next" class="btn btn-primary" type="button">下一題並播放</button>
+        <form id="l-form" class="answer-form">
+          <label>小時 <input id="l-hour" type="number" min="0" max="23" inputmode="numeric" required></label>
+          <label>分鐘 <input id="l-min" type="number" min="0" max="59" inputmode="numeric" required></label>
+          <button id="l-submit" class="btn btn-primary" type="submit">送出</button>
+        </form>
+        <p id="l-result" role="status"></p>
+      </div>
+      <div id="listen-readings" hidden></div>
+    </section>
+
+    <section class="card stats">
+      <h2>學習紀錄</h2>
+      <p>答對 <strong id="stat-correct">0</strong> ｜ 答錯 <strong id="stat-wrong">0</strong> ｜ 正確率 <strong id="stat-rate">－</strong></p>
+      <button id="stat-reset" class="btn btn-sm" type="button">重置學習紀錄</button>
+    </section>
+
+    <section class="card help">
+      <details>
+        <summary>整點讀音速查表（0～23 時）</summary>
+        <div id="hour-table" class="grid"></div>
+      </details>
+      <details>
+        <summary>分鐘讀音速查表（1～59 分）</summary>
+        <p class="muted">橘色標記為會變音（っ、ぷん）或特殊讀法的分鐘。</p>
+        <div id="min-table" class="grid"></div>
+      </details>
+      <details>
+        <summary>時段單字表</summary>
+        <div id="period-table" class="grid"></div>
+      </details>
+      <details>
+        <summary>時間助詞「に」</summary>
+        <p>說出<strong>具體的時刻</strong>時，在時間後面加「に」，表示「在～（時間點）做某事」。</p>
+        <ul>
+          <li>「今」「今日」「毎日」「毎朝」等詞後面通常不加「に」。</li>
+          <li>「～から～まで」（從～到～）表示一段時間，不加「に」。</li>
+        </ul>
+        <div class="example"><span class="ja-line" lang="ja"><ruby>7時<rt>しちじ</rt></ruby>に<ruby>起<rt>お</rt></ruby>きます。</span><span class="romaji">shichiji ni okimasu.</span><span class="zh">我七點起床。</span></div>
+        <div class="example"><span class="ja-line" lang="ja"><ruby>毎晩<rt>まいばん</rt></ruby><ruby>11時<rt>じゅういちじ</rt></ruby>に<ruby>寝<rt>ね</rt></ruby>ます。</span><span class="romaji">maiban jūichiji ni nemasu.</span><span class="zh">我每晚十一點睡覺。</span></div>
+        <div class="example"><span class="ja-line" lang="ja"><ruby>午後<rt>ごご</rt></ruby><ruby>3時半<rt>さんじはん</rt></ruby>に<ruby>友達<rt>ともだち</rt></ruby>に<ruby>会<rt>あ</rt></ruby>います。</span><span class="romaji">gogo sanji han ni tomodachi ni aimasu.</span><span class="zh">我下午三點半跟朋友見面。</span></div>
+        <div class="example"><span class="ja-line" lang="ja"><ruby>9時<rt>くじ</rt></ruby>から<ruby>5時<rt>ごじ</rt></ruby>まで<ruby>働<rt>はたら</rt></ruby>きます。</span><span class="romaji">kuji kara goji made hatarakimasu.</span><span class="zh">我從九點工作到五點（表示時段，不加「に」）。</span></div>
+      </details>
+    </section>
+  </main>
+
+  <nav class="tabs" role="tablist" aria-label="學習模式">
+      <button class="btn" role="tab" data-mode="free" type="button">自由學習</button>
+      <button class="btn" role="tab" data-mode="quiz" type="button">隨機測驗</button>
+      <button class="btn" role="tab" data-mode="listen" type="button">聽力練習</button>
+    </nav>
+
+  <script src="../../assets/js/speech.js"></script>
+  <script src="time-data.js"></script>
+  <script src="time.js"></script>
+</body>
+</html>

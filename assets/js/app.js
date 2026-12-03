@@ -1,0 +1,33 @@
+// 全站共用：深色／淺色模式、首頁模組卡片
+// 新增學習模組時，只需在 MODULES 加一筆（path 相對於首頁 index.html）
+const MODULES = [
+  { icon: "🕐", name: "時間學習", desc: "互動時鐘、整點與分鐘讀音、隨機測驗與聽力練習。", path: "modules/time/index.html" },
+];
+
+(() => {
+  const root = document.documentElement;
+  const saved = AppStorage.get("site", {}).theme;
+  root.dataset.theme = saved || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const btn = document.getElementById("theme-toggle");
+    const sync = () => { btn.textContent = root.dataset.theme === "dark" ? "☀️ 淺色" : "🌙 深色"; };
+    btn.addEventListener("click", () => {
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      AppStorage.set("site", { ...AppStorage.get("site", {}), theme: root.dataset.theme });
+      sync();
+    });
+    sync();
+
+    const list = document.getElementById("module-list");
+    if (list) {
+      list.innerHTML = MODULES.map((m) => `
+        <article class="card module-card">
+          <div class="icon" aria-hidden="true">${m.icon}</div>
+          <h2>${m.name}</h2>
+          <p>${m.desc}</p>
+          <a class="btn btn-primary" href="${m.path}">開始學習</a>
+        </article>`).join("");
+    }
+  });
+})();
