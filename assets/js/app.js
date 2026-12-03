@@ -2,6 +2,7 @@
 // 新增學習模組時，只需在 MODULES 加一筆（path 相對於首頁 index.html）
 const MODULES = [
   { icon: "🕐", name: "時間學習", desc: "互動時鐘、整點與分鐘讀音、隨機測驗與聽力練習。", path: "modules/time/index.html" },
+  { icon: "📅", name: "日期學習", desc: "年、月、日、星期與年號的讀法，含月曆、隨機測驗與聽力練習。", path: "modules/date/index.html" },
 ];
 
 (() => {

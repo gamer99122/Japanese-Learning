@@ -1,11 +1,8 @@
 // 時間學習：畫面與互動邏輯（讀音計算在 time-data.js）
 (() => {
   const $ = (s) => document.querySelector(s);
-  const SETTINGS_KEY = "time:settings", STATS_KEY = "time:stats";
-  const root = document.documentElement;
-
-  const settings = { hide: [], jmode: "full", ...AppStorage.get(SETTINGS_KEY, {}) };
-  let stats = { correct: 0, wrong: 0, ...AppStorage.get(STATS_KEY, {}) };
+  const { say, renderReadings: renderBlocks } = LearnUI;
+  let stats; // LearnUI.createStats
   let cur; // 自由學習／隨機測驗目前顯示的時間 {h, m}
   let listenQ = null; // 聽力練習 { t, kana, answered }
   let mode = "free";
@@ -40,39 +37,9 @@
   }
 
   // ---------- 讀法顯示 ----------
-  const segsOf = (r) => r.segs.map((s) => s[1]).join("|"); // 逐段播放用
-  function block(title, r) {
-    return `<div class="reading"><h3>${title}</h3>
-      <div class="ja" lang="ja">${r.segs.map(([t, k]) => `<span class="seg"><span class="kana">${k}</span><span class="kj">${t}</span></span>`).join("")}</div>
-      <div class="romaji">${r.romaji}</div>
-      <div class="zh">${r.zh}</div>
-      <div class="actions">
-        <button class="btn btn-sm" type="button" data-say="${segsOf(r)}">▶ 播放</button>
-        <button class="btn btn-sm" type="button" data-say="${segsOf(r)}" data-slow>🐢 慢速</button>
-      </div></div>`;
-  }
   function renderReadings(el, t) {
     const d = TimeData.describe(t.h, t.m);
-    el.innerHTML = `<div class="card">${block("24 小時制", d.h24)}${block("12 小時制", d.h12)}</div>`;
-  }
-
-  const clearSpeaking = () => document.querySelectorAll(".seg.speaking").forEach((e) => e.classList.remove("speaking"));
-  function say(text, slow, hooks) {
-    clearSpeaking();
-    $("#speech-msg").textContent = Speech.message(Speech.speak(text, { slow, ...hooks }));
-  }
-
-  // ---------- 成績 ----------
-  function renderStats() {
-    const rate = TimeData.accuracy(stats);
-    $("#stat-correct").textContent = stats.correct;
-    $("#stat-wrong").textContent = stats.wrong;
-    $("#stat-rate").textContent = rate === null ? "－" : rate + "%";
-  }
-  function record(ok) {
-    stats = TimeData.applyResult(stats, ok);
-    AppStorage.set(STATS_KEY, stats);
-    renderStats();
+    renderBlocks(el, [["24 小時制", d.h24], ["12 小時制", d.h12]]);
   }
 
   // ---------- 自由學習 ----------
@@ -101,7 +68,7 @@
     $("#quiz-judge").hidden = false;
   }
   function quizJudge(ok) {
-    record(ok);
+    stats.record(ok);
     $("#quiz-judge").hidden = true;
     $("#quiz-next").hidden = false;
   }
@@ -115,7 +82,22 @@
     $("#l-result").textContent = "";
     $("#listen-readings").hidden = true;
     $("#l-submit").disabled = false;
+    $("#l-reveal").disabled = false;
+    $("#l-next").disabled = true; // 答完或看答案後才能下一題，避免反覆聽時誤按
     if (play) say(listenQ.kana, false);
+  }
+  function finishListen() {
+    listenQ.answered = true;
+    $("#l-submit").disabled = true;
+    $("#l-reveal").disabled = true;
+    $("#l-next").disabled = false;
+    renderReadings($("#listen-readings"), listenQ.t);
+    $("#listen-readings").hidden = false;
+  }
+  function revealListen() {
+    if (listenQ.answered) return;
+    finishListen();
+    $("#l-result").textContent = "答案：" + (TimeData.describe(listenQ.t.h, listenQ.t.m).digital);
   }
   function submitListen(e) {
     e.preventDefault();
@@ -127,11 +109,9 @@
     }
     const ok = TimeData.checkAnswer(listenQ.t, h, m);
     listenQ.answered = true;
-    record(ok);
-    $("#l-submit").disabled = true;
+    stats.record(ok);
+    finishListen();
     $("#l-result").textContent = ok ? "✅ 正確！" : `❌ 不正確，答案是 ${TimeData.describe(listenQ.t.h, listenQ.t.m).digital}`;
-    renderReadings($("#listen-readings"), listenQ.t);
-    $("#listen-readings").hidden = false;
   }
 
   // ---------- 模式切換 ----------
@@ -149,7 +129,7 @@
   // ---------- 速查表 ----------
   function buildTables() {
     const cell = (main, kana, romaji, special) =>
-      `<div class="cell${special ? " special" : ""}"><b>${main}</b><span class="kana" lang="ja">${kana}</span><span class="romaji">${romaji}</span></div>`;
+      `<button type="button" class="cell${special ? " special" : ""}" data-speak="${kana}"><b>${main}</b><span class="kana" lang="ja">${kana}</span><span class="romaji">${romaji}</span></button>`;
     let s = "";
     for (let h = 0; h < 24; h++) {
       const [k, r] = TimeData.hourReading(h);
@@ -163,7 +143,7 @@
     }
     $("#min-table").innerHTML = s;
     $("#period-table").innerHTML = TimeData.PERIODS.map((p) => cell(p.ja, p.kana, p.romaji, false)
-      .replace("</div>", `<span class="zh">${p.zh}</span></div>`)).join("");
+      .replace("</button>", `<span class="zh">${p.zh}</span></button>`)).join("");
   }
 
   // ---------- 初始化 ----------
@@ -174,34 +154,11 @@
     $("#sel-hour").innerHTML = Array.from({ length: 24 }, (_, i) => opt(i)).join("");
     $("#sel-min").innerHTML = Array.from({ length: 60 }, (_, i) => opt(i)).join("");
 
-    const applyHide = () => { root.dataset.hide = settings.hide.join(" "); };
-    document.querySelectorAll("[data-show]").forEach((cb) => {
-      cb.checked = !settings.hide.includes(cb.dataset.show);
-      cb.addEventListener("change", () => {
-        settings.hide = settings.hide.filter((k) => k !== cb.dataset.show);
-        if (!cb.checked) settings.hide.push(cb.dataset.show);
-        AppStorage.set(SETTINGS_KEY, settings);
-        applyHide();
-      });
-    });
-    applyHide();
-    const jm = $("#jmode");
-    jm.value = settings.jmode;
-    const applyJmode = () => { root.dataset.jmode = jm.value; };
-    jm.addEventListener("change", () => { settings.jmode = jm.value; AppStorage.set(SETTINGS_KEY, settings); applyJmode(); });
-    applyJmode();
+    LearnUI.initDisplay("time");
+    LearnUI.bindPlayButtons();
+    stats = LearnUI.createStats("time");
 
     document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
-    document.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-say]");
-      if (!b) return;
-      // 逐段播放，並高亮正在念的那一段（時／分）
-      const segs = [...b.closest(".reading").querySelectorAll(".seg")];
-      say(b.dataset.say.split("|"), "slow" in b.dataset, {
-        onStart: (i) => { clearSpeaking(); if (segs[i]) segs[i].classList.add("speaking"); },
-        onEnd: clearSpeaking,
-      });
-    });
     const fromSelects = () => setTime({ h: Number($("#sel-hour").value), m: Number($("#sel-min").value) });
     $("#sel-hour").addEventListener("change", fromSelects);
     $("#sel-min").addEventListener("change", fromSelects);
@@ -216,16 +173,9 @@
     $("#l-play").addEventListener("click", () => say(listenQ.kana, false));
     $("#l-slow").addEventListener("click", () => say(listenQ.kana, true));
     $("#l-next").addEventListener("click", () => newListen(true));
+    $("#l-reveal").addEventListener("click", revealListen);
     $("#l-form").addEventListener("submit", submitListen);
 
-    $("#stat-reset").addEventListener("click", () => {
-      if (!confirm("確定要重置答對、答錯紀錄嗎？")) return;
-      stats = { correct: 0, wrong: 0 };
-      AppStorage.set(STATS_KEY, stats);
-      renderStats();
-    });
-
-    renderStats();
     setMode("free");
   }
 

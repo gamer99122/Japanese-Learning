@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#059669">
+  <title>日期學習｜日本語学習</title>
+  <link rel="stylesheet" href="../../assets/css/common.css">
+  <link rel="stylesheet" href="../../assets/css/learn.css">
+  <link rel="stylesheet" href="date.css">
+  <script src="../../assets/js/storage.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="btn btn-sm" href="../../index.html">← 首頁</a>
+    <div class="title"><h1>日期學習</h1></div>
+    <button id="theme-toggle" class="btn btn-sm" type="button" aria-label="切換深色／淺色模式"></button>
+  </header>
+
+  <main class="container">
+    <div class="toggles" role="group" aria-label="顯示設定">
+      <label><input type="checkbox" data-show="kana" checked> 平假名</label>
+      <label><input type="checkbox" data-show="romaji" checked> 羅馬拼音</label>
+      <label><input type="checkbox" data-show="zh" checked> 中文意思</label>
+    </div>
+    <div class="toggles"><label>日文顯示
+      <select id="jmode">
+        <option value="full">漢字＋讀音</option>
+        <option value="kana">只顯示假名</option>
+        <option value="hide">隱藏日文</option>
+      </select></label></div>
+    <p id="speech-msg" class="notice" role="status"></p>
+
+    <section id="stage" class="card stage">
+      <div id="digital" class="digital" aria-live="polite"></div>
+      <div id="cal" class="cal" role="img"></div>
+    </section>
+
+    <!-- 自由學習 -->
+    <section id="panel-free" class="panel">
+      <div class="card controls">
+        <label>年（1900～2100） <input id="in-year" type="number" min="1900" max="2100" inputmode="numeric"></label>
+        <label>月 <select id="sel-month"></select></label>
+        <label>日 <select id="sel-day"></select></label>
+        <button id="btn-today" class="btn" type="button">今天</button>
+        <button id="btn-random" class="btn" type="button">隨機日期</button>
+      </div>
+      <div id="free-readings"></div>
+    </section>
+
+    <!-- 隨機測驗 -->
+    <section id="panel-quiz" class="panel" hidden>
+      <div class="card controls">
+        <p class="muted">看著日期，試著用日文說出來，再查看答案。</p>
+        <button id="quiz-reveal" class="btn btn-primary" type="button">查看答案</button>
+        <span id="quiz-judge" hidden>
+          <button id="quiz-right" class="btn" type="button">✅ 答對了</button>
+          <button id="quiz-wrong" class="btn" type="button">❌ 答錯了</button>
+        </span>
+        <button id="quiz-next" class="btn btn-primary" type="button" hidden>下一題</button>
+      </div>
+      <div id="quiz-readings" hidden></div>
+    </section>
+
+    <!-- 聽力練習 -->
+    <section id="panel-listen" class="panel" hidden>
+      <div class="card controls">
+        <p class="muted">聽日文，輸入你聽到的年、月、日（西曆）。</p>
+        <button id="l-play" class="btn" type="button">▶ 重新播放</button>
+        <button id="l-slow" class="btn" type="button">🐢 慢速播放</button>
+        <form id="l-form" class="answer-form">
+          <label>年 <input id="l-year" type="number" min="1900" max="2100" inputmode="numeric" required></label>
+          <label>月 <input id="l-month" type="number" min="1" max="12" inputmode="numeric" required></label>
+          <label>日 <input id="l-day" type="number" min="1" max="31" inputmode="numeric" required></label>
+          <button id="l-submit" class="btn btn-primary" type="submit">送出</button>
+        </form>
+        <p id="l-result" role="status"></p>
+        <div class="l-extra">
+          <button id="l-reveal" class="btn btn-sm" type="button">看答案（不計分）</button>
+          <button id="l-next" class="btn btn-sm btn-primary" type="button" disabled>下一題並播放</button>
+        </div>
+      </div>
+      <div id="listen-readings" hidden></div>
+    </section>
+
+    <section class="card stats">
+      <h2>學習紀錄</h2>
+      <p>答對 <strong id="stat-correct">0</strong> ｜ 答錯 <strong id="stat-wrong">0</strong> ｜ 正確率 <strong id="stat-rate">－</strong></p>
+      <button id="stat-reset" class="btn btn-sm" type="button">重置學習紀錄</button>
+    </section>
+
+    <section class="card help">
+      <details>
+        <summary>月份速查表（1～12 月）</summary>
+        <p class="muted">點一下方格就會播放讀音。</p>
+        <div id="month-table" class="grid"></div>
+      </details>
+      <details>
+        <summary>日期速查表（1～31 日）</summary>
+        <p class="muted">橘色標記為特殊讀法：1～10 日、14 日、20 日、24 日要整個背起來，其餘是「數字＋にち」。</p>
+        <div id="day-table" class="grid"></div>
+      </details>
+      <details>
+        <summary>星期</summary>
+        <div id="week-table" class="grid"></div>
+      </details>
+      <details>
+        <summary>年的讀法重點</summary>
+        <ul>
+          <li>1000＝せん（不加「いち」）、2000＝にせん、3000＝さんぜん。</li>
+          <li>300＝さんびゃく、600＝ろっぴゃく、800＝はっぴゃく。</li>
+          <li>最後一位數＋「年」：4年＝<span lang="ja">よねん</span>、7年＝<span lang="ja">しちねん</span>、9年＝<span lang="ja">くねん</span>。</li>
+          <li>年號：令和（2019.5.1～）、平成（1989.1.8～2019.4.30）、昭和（1926.12.25～1989.1.7）。第 1 年稱「元年（がんねん）」。</li>
+        </ul>
+      </details>
+      <details>
+        <summary>日期相關單字</summary>
+        <div id="vocab-table" class="grid"></div>
+      </details>
+      <details>
+        <summary>時間助詞「に」</summary>
+        <p>說出<strong>具體的日期、星期、年份</strong>時，後面加「に」，表示「在～做某事」。</p>
+        <ul>
+          <li>「今日」「明日」「昨日」「今年」「来年」「毎日」等詞後面通常不加「に」。</li>
+          <li>「～は～です」（～是～）說明日期時不加「に」。</li>
+        </ul>
+        <div class="example"><span class="ja-line" lang="ja"><ruby>3月<rt>さんがつ</rt></ruby><ruby>5日<rt>いつか</rt></ruby>に<ruby>旅行<rt>りょこう</rt></ruby>します。</span><span class="romaji">sangatsu itsuka ni ryokō shimasu.</span><span class="zh">我三月五日去旅行。</span></div>
+        <div class="example"><span class="ja-line" lang="ja"><ruby>月曜日<rt>げつようび</rt></ruby>に<ruby>学校<rt>がっこう</rt></ruby>へ<ruby>行<rt>い</rt></ruby>きます。</span><span class="romaji">getsuyōbi ni gakkō e ikimasu.</span><span class="zh">我星期一去學校。</span></div>
+        <div class="example"><span class="ja-line" lang="ja"><ruby>2026年<rt>にせんにじゅうろくねん</rt></ruby>に<ruby>日本<rt>にほん</rt></ruby>へ<ruby>行<rt>い</rt></ruby>きます。</span><span class="romaji">nisennijūrokunen ni nihon e ikimasu.</span><span class="zh">我 2026 年要去日本。</span></div>
+        <div class="example"><span class="ja-line" lang="ja"><ruby>誕生日<rt>たんじょうび</rt></ruby>は<ruby>12月<rt>じゅうにがつ</rt></ruby><ruby>24日<rt>にじゅうよっか</rt></ruby>です。</span><span class="romaji">tanjōbi wa jūnigatsu nijūyokka desu.</span><span class="zh">我的生日是 12 月 24 日（說明日期，不加「に」）。</span></div>
+        <div class="example"><span class="ja-line" lang="ja"><ruby>今日<rt>きょう</rt></ruby>は<ruby>何日<rt>なんにち</rt></ruby>ですか。</span><span class="romaji">kyō wa nannichi desu ka.</span><span class="zh">今天是幾號？</span></div>
+      </details>
+    </section>
+  </main>
+
+  <nav class="tabs" role="tablist" aria-label="學習模式">
+    <button class="btn" role="tab" data-mode="free" type="button">自由學習</button>
+    <button class="btn" role="tab" data-mode="quiz" type="button">隨機測驗</button>
+    <button class="btn" role="tab" data-mode="listen" type="button">聽力練習</button>
+  </nav>
+
+  <script src="../../assets/js/speech.js"></script>
+  <script src="../../assets/js/learn-ui.js"></script>
+  <script src="date-data.js"></script>
+  <script src="date.js"></script>
+</body>
+</html>

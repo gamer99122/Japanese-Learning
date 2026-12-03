@@ -1,17 +1,4 @@
-/* 手機優先：模式切換固定在底部，單手拇指可及 */
-body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
-.tabs {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: flex; gap: .5rem;
-  padding: .5rem var(--gap) calc(.5rem + env(safe-area-inset-bottom));
-  background: var(--surface); border-top: 1px solid var(--border);
-}
-.tabs .btn { flex: 1; min-height: 48px; padding: .3rem; }
-.tabs .btn[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
-.toggles { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin-bottom: .5rem; }
-.toggles label { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; cursor: pointer; }
-.notice { color: var(--danger); min-height: 1.5em; margin: 0 0 .5rem; }
-
-.stage { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+/* 時間模組專屬：類比時鐘 */
 #clock { width: min(100%, 320px, 42vh); height: auto; }
 #clock .face { fill: var(--bg); stroke: var(--text); stroke-width: 3; }
 #clock .tick { stroke: var(--muted); stroke-width: 1; }
@@ -20,65 +7,3 @@ body { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
 #clock .hand-h { stroke: var(--text); stroke-width: 6; stroke-linecap: round; }
 #clock .hand-m { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
 #clock .pin { fill: var(--accent); }
-.digital { font-size: 2.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-
-.controls { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
-.controls .btn-primary, .controls select { min-height: 48px; }
-#panel-free .controls { display: grid; grid-template-columns: 1fr 1fr; }
-#panel-free .controls label { display: flex; flex-direction: column; align-items: stretch; gap: .2rem; }
-#l-play, #l-slow { flex: 1 1 40%; min-height: 48px; }
-#quiz-judge { display: flex; gap: .75rem; flex: 1 1 100%; }
-#quiz-judge .btn { flex: 1; min-height: 56px; }
-#quiz-reveal, #quiz-next, #l-next { flex: 1 1 100%; min-height: 56px; font-size: 1.1rem; }
-.controls > p { flex-basis: 100%; margin: 0; }
-.controls label { display: inline-flex; align-items: center; gap: .4rem; }
-.answer-form { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; flex-basis: 100%; }
-.answer-form label { flex: 1; display: flex; flex-direction: column; gap: .2rem; }
-.answer-form input { width: 100%; font-size: 1.25rem; text-align: center; }
-.answer-form .btn { flex: 1 1 100%; min-height: 52px; }
-#l-result { flex-basis: 100%; margin: 0; font-weight: 600; }
-
-.reading { margin-bottom: var(--gap); }
-.reading h3 { color: var(--accent-strong); font-size: 1rem; }
-.reading .ja { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 .9rem; font-size: 1.75rem; font-weight: 700; }
-/* 每段「時／分」上方直接標讀音，各段分開以便辨識斷點 */
-.seg { display: inline-flex; flex-direction: column; align-items: center; }
-.seg { padding: .15rem .4rem; border-radius: 8px; border: 2px solid transparent; }
-.seg .kana { font-size: .6rem; font-weight: 500; color: var(--muted); }
-.seg.speaking { background: var(--accent-soft); border-color: var(--accent); }
-
-/* 日文顯示模式：只顯示假名／隱藏日文（強制優先於各項隱藏開關） */
-[data-jmode="kana"] .reading .seg > .kj { display: none; }
-[data-jmode="kana"] .reading .seg > .kana { display: block !important; font-size: 1.75rem; font-weight: 700; color: var(--text); }
-[data-jmode="hide"] .reading .ja, [data-jmode="hide"] .ja-line { display: none; }
-.reading .kana { font-size: 1.15rem; }
-.reading .romaji, .reading .zh { color: var(--muted); }
-.reading .actions { display: flex; gap: .5rem; margin-top: .5rem; }
-
-/* 顯示開關：根元素 data-hide 內列出要隱藏的類別 */
-[data-hide~="kana"] .kana, [data-hide~="kana"] rt, [data-hide~="romaji"] .romaji, [data-hide~="zh"] .zh { display: none !important; }
-
-.grid { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-top: .5rem; }
-.cell { border: 1px solid var(--border); border-radius: 8px; padding: .4rem .5rem; font-size: .9rem; }
-.cell b, .cell .kana, .cell .romaji, .cell .zh { display: block; }
-.cell .kana { margin-top: .15rem; }
-.cell .romaji { color: var(--muted); font-size: .8rem; }
-.cell.special { border-color: #d97706; background: color-mix(in srgb, #d97706 12%, transparent); }
-details { border-top: 1px solid var(--border); padding: .6rem 0; }
-details:first-child { border-top: 0; }
-summary { cursor: pointer; font-weight: 600; min-height: 36px; }
-.example { display: flex; flex-direction: column; border-left: 3px solid var(--accent); padding-left: .75rem; margin: .75rem 0; }
-.example .romaji, .example .zh { color: var(--muted); }
-
-@media (max-width: 480px) {
-  .digital { font-size: 1.9rem; }
-  .reading .ja { font-size: 1.5rem; }
-  .controls .btn { flex: 1 1 auto; }
-}
-
-html { -webkit-text-size-adjust: 100%; }
-button, select, summary { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-@media (min-width: 700px) { .tabs { max-width: 640px; margin: 0 auto; border-radius: var(--radius) var(--radius) 0 0; border: 1px solid var(--border); } }
-
-.ja-line { font-size: 1.25rem; line-height: 2.1; }
-rt { font-size: .6em; color: var(--muted); }

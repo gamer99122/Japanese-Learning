@@ -88,11 +88,6 @@ const TimeData = (() => {
   }
 
   const checkAnswer = (t, h, m) => h === t.h && m === t.m;
-  const applyResult = (stats, ok) => ({
-    correct: stats.correct + (ok ? 1 : 0),
-    wrong: stats.wrong + (ok ? 0 : 1),
-  });
-  const accuracy = (s) => (s.correct + s.wrong ? Math.round((s.correct / (s.correct + s.wrong)) * 100) : null);
 
   // 時段單字表
   const PERIODS = [
@@ -107,7 +102,7 @@ const TimeData = (() => {
     { ja: "半", kana: "はん", romaji: "han", zh: "半（30 分）" },
   ];
 
-  return { hourReading, minuteReading, describe, handAngles, randomTime, checkAnswer, applyResult, accuracy, PERIODS };
+  return { hourReading, minuteReading, describe, handAngles, randomTime, checkAnswer, PERIODS };
 })();
 
 if (typeof module !== "undefined") module.exports = TimeData;

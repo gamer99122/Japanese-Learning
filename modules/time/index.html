@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#059669">
   <title>時間學習｜日本語学習</title>
   <link rel="stylesheet" href="../../assets/css/common.css">
+  <link rel="stylesheet" href="../../assets/css/learn.css">
   <link rel="stylesheet" href="time.css">
   <script src="../../assets/js/storage.js"></script>
   <script src="../../assets/js/app.js"></script>
@@ -67,13 +68,16 @@
         <p class="muted">聽日文，輸入你聽到的時間（24 小時制）。</p>
         <button id="l-play" class="btn" type="button">▶ 重新播放</button>
         <button id="l-slow" class="btn" type="button">🐢 慢速播放</button>
-        <button id="l-next" class="btn btn-primary" type="button">下一題並播放</button>
         <form id="l-form" class="answer-form">
           <label>小時 <input id="l-hour" type="number" min="0" max="23" inputmode="numeric" required></label>
           <label>分鐘 <input id="l-min" type="number" min="0" max="59" inputmode="numeric" required></label>
           <button id="l-submit" class="btn btn-primary" type="submit">送出</button>
         </form>
         <p id="l-result" role="status"></p>
+        <div class="l-extra">
+          <button id="l-reveal" class="btn btn-sm" type="button">看答案（不計分）</button>
+          <button id="l-next" class="btn btn-sm btn-primary" type="button" disabled>下一題並播放</button>
+        </div>
       </div>
       <div id="listen-readings" hidden></div>
     </section>
@@ -87,6 +91,7 @@
     <section class="card help">
       <details>
         <summary>整點讀音速查表（0～23 時）</summary>
+        <p class="muted">點一下方格就會播放讀音。</p>
         <div id="hour-table" class="grid"></div>
       </details>
       <details>
@@ -120,6 +125,7 @@
     </nav>
 
   <script src="../../assets/js/speech.js"></script>
+  <script src="../../assets/js/learn-ui.js"></script>
   <script src="time-data.js"></script>
   <script src="time.js"></script>
 </body>

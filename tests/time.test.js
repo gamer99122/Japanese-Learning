@@ -4,6 +4,7 @@ const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 const T = require("../modules/time/time-data.js");
+const L = require("../assets/js/learn-ui.js");
 
 // ---- 獨立預期值 ----
 const HOURS = ["れいじ", "いちじ", "にじ", "さんじ", "よじ", "ごじ", "ろくじ", "しちじ", "はちじ", "くじ",
@@ -14,27 +15,9 @@ const ROUND = ["", "じゅっぷん", "にじゅっぷん", "さんじゅっぷ�
 const PREFIX = ["", "じゅう", "にじゅう", "さんじゅう", "よんじゅう", "ごじゅう"];
 const minuteKana = (m) => (m % 10 === 0 ? ROUND[m / 10] : PREFIX[Math.floor(m / 10)] + ONES[m % 10]);
 
-// 假名→修正式赫本（僅涵蓋本專案會出現的假名）
-const BASE = { あ: "a", い: "i", う: "u", え: "e", お: "o", か: "ka", き: "ki", く: "ku", さ: "sa", し: "shi",
-  す: "su", そ: "so", た: "ta", ち: "chi", て: "te", と: "to", な: "na", に: "ni", は: "ha", ふ: "fu", ほ: "ho",
-  ま: "ma", よ: "yo", ら: "ra", ろ: "ro", れ: "re", ご: "go", ぜ: "ze", じ: "ji", ぷ: "pu", ん: "n", ゆ: "yu", ひ: "hi" };
-const COMBO = { きゅ: "kyu", しょ: "sho", じゅ: "ju" };
-function toRomaji(kana) {
-  let out = "", gem = false;
-  for (let i = 0; i < kana.length; i++) {
-    const c = kana[i];
-    if (c === "っ") { gem = true; continue; }
-    let r;
-    if (COMBO[c + kana[i + 1]]) { r = COMBO[c + kana[i + 1]]; i++; } else r = BASE[c];
-    assert.ok(r, "unmapped kana " + c);
-    if (gem) { r = r[0] + r; gem = false; }
-    if (c === "う" && /[uo]$/.test(out)) { out = out.slice(0, -1) + (out.endsWith("u") ? "ū" : "ō"); continue; }
-    out += r;
-  }
-  return out;
-}
+const { toRomaji } = require("./romaji.js");
 // 規則：ふん/ぷん 之前的 ん 在修正式赫本仍寫 n；hour 與 minute 之間以空白分隔，故只比較去除空白後的字串
-const strip = (s) => s.replace(/ /g, "");
+const strip = (s) => s.replace(/[ ']/g, ""); // 詞與詞相接處（例如 ごぜん＋いちじ）的撇號由空白取代，故兩邊都去掉
 
 // ---- 1,440 種組合 ----
 let n = 0;
@@ -45,7 +28,7 @@ for (let h = 0; h < 24; h++) {
     // 24 小時制
     const k24 = HOURS[h] + (m ? minuteKana(m) : "");
     assert.strictEqual(d.h24.kana, k24, "24h kana " + tag);
-    assert.strictEqual(strip(d.h24.romaji), toRomaji(k24), "24h romaji " + tag);
+    assert.strictEqual(strip(d.h24.romaji), strip(toRomaji(k24)), "24h romaji " + tag);
     assert.strictEqual(d.h24.ja, `${h}時${m ? m + "分" : ""}`, "24h ja " + tag);
     // 12 小時制
     let k12, ja12;
@@ -62,7 +45,7 @@ for (let h = 0; h < 24; h++) {
       assert.strictEqual(f.segs.map((x) => x[1]).join(""), f.kana, "segs kana " + tag);
     }
     assert.strictEqual(d.h12.ja, ja12, "12h ja " + tag);
-    assert.strictEqual(strip(d.h12.romaji), toRomaji(k12), "12h romaji " + tag);
+    assert.strictEqual(strip(d.h12.romaji), strip(toRomaji(k12)), "12h romaji " + tag);
     assert.strictEqual(d.digital, `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
     // 時鐘指針與數位時間一致：由角度反推時間
     const a = T.handAngles(h, m);
@@ -103,10 +86,10 @@ assert.ok(T.checkAnswer({ h: 7, m: 5 }, 7, 5));
 assert.ok(!T.checkAnswer({ h: 7, m: 5 }, 19, 5));
 assert.ok(!T.checkAnswer({ h: 7, m: 5 }, 7, 6));
 let s = { correct: 0, wrong: 0 };
-assert.strictEqual(T.accuracy(s), null);
-s = T.applyResult(T.applyResult(T.applyResult(s, true), true), false);
+assert.strictEqual(L.accuracy(s), null);
+s = L.applyResult(L.applyResult(L.applyResult(s, true), true), false);
 assert.deepStrictEqual(s, { correct: 2, wrong: 1 });
-assert.strictEqual(T.accuracy(s), 67);
+assert.strictEqual(L.accuracy(s), 67);
 const r = T.randomTime(() => 0.9999999);
 assert.deepStrictEqual(r, { h: 23, m: 59 });
 

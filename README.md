@@ -1,7 +1,7 @@
 # 日本語学習 — 個人日文互動學習平台
 
 純 HTML5 / CSS3 / 原生 JavaScript 的靜態網站，無後端、無建置流程，可直接部署到 GitHub Pages。
-目前只有一個學習模組：**時間學習**。
+目前有兩個學習模組：**時間學習**、**日期學習**（年月日、星期、年號；範圍 1900～2100 年）。
 
 ## 目錄結構
 
@@ -10,14 +10,17 @@ japanese-learning/
 ├── index.html              首頁（模組卡片、深淺色切換）
 ├── assets/
 │   ├── css/common.css      共用樣式與 CSS 變數
+│   ├── css/learn.css       學習模組共用版面（底部分頁、讀法卡片、速查表）
 │   └── js/
 │       ├── app.js          主題切換、首頁模組清單（MODULES）
 │       ├── speech.js       語音播放（Web Speech API, ja-JP）
+│       ├── learn-ui.js     學習模組共用 UI：讀法卡片、逐段高亮、顯示設定、成績
 │       └── storage.js      localStorage 封裝（鍵值前綴 jp-learning:）
 ├── modules/time/           時間學習模組
 │   ├── index.html / time.css / time.js
-│   └── time-data.js        純函式：讀音、指針角度、答案判定、統計（可在 Node 測試）
-└── tests/time.test.js      自動測試
+│   └── time-data.js        純函式：讀音、指針角度、答案判定（可在 Node 測試）
+├── modules/date/           日期學習模組（結構同 time，date-data.js 為純函式）
+└── tests/                  time.test.js、date.test.js、romaji.js（測試用假名轉羅馬拼音）
 ```
 
 ## 使用方式
@@ -46,6 +49,7 @@ japanese-learning/
 
 ```bash
 node tests/time.test.js
+node tests/date.test.js
 ```
 
 結果：通過。內容包含
@@ -53,6 +57,7 @@ node tests/time.test.js
 - 規格列出的特殊讀音、午夜、正午、12:01～12:59、半點、整點；
 - 1,440 種時間的時針／分針角度可反推回原時間；
 - 答案判定、答對／答錯／正確率計算；
+- 日期：1900-01-01～2100-12-31 共 73,414 個日期的西曆／和曆讀音、星期（獨立演算法）、年號邊界、閏年；
 - 所有 HTML 的 `href`／`src` 皆為存在的相對路徑（GitHub Pages 子路徑安全）。
 
 ## 功能限制與未自動測試的部分
