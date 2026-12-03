@@ -156,6 +156,7 @@
 
     LearnUI.initDisplay("time");
     LearnUI.bindPlayButtons();
+    LearnUI.initDiagnostics();
     stats = LearnUI.createStats("time");
 
     document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));

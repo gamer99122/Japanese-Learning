@@ -48,9 +48,19 @@ const LearnUI = (() => {
   }
 
   const clearSpeaking = () => document.querySelectorAll(".speaking").forEach((e) => e.classList.remove("speaking"));
-  function say(text, slow, hooks) {
+  // 必須在 click 事件處理函式中同步呼叫（iOS 的限制）。錯誤會顯示在 #speech-msg，並清除高亮。
+  function say(text, slow, hooks = {}) {
     clearSpeaking();
-    $("#speech-msg").textContent = Speech.message(Speech.speak(text, { slow, ...hooks }));
+    const show = (code) => { $("#speech-msg").textContent = Speech.message(code); };
+    show("ok");
+    let st = "";
+    st = Speech.speak(text, {
+      slow,
+      onStart: (i) => { if (st === "no-voices") show("ok"); if (hooks.onStart) hooks.onStart(i); }, // 清單雖空但實際有播放，清除警告
+      onEnd: hooks.onEnd,
+      onError: (code) => { clearSpeaking(); show(code); if (hooks.onError) hooks.onError(code); },
+    });
+    if (st !== "ok") show(st);
   }
   // 讓所有 [data-say] 按鈕可用：逐段播放並高亮正在念的那一段
   function bindPlayButtons() {
@@ -90,7 +100,36 @@ const LearnUI = (() => {
     return { record(ok) { stats = applyResult(stats, ok); AppStorage.set(key, stats); render(); } };
   }
 
-  return { applyResult, accuracy, initDisplay, renderReadings, say, bindPlayButtons, createStats };
+  // 語音診斷面板：頁面需有 #diag-test #diag-refresh #diag-copy #diag-out
+  function initDiagnostics() {
+    const out = $("#diag-out");
+    const render = () => {
+      const d = Speech.diagnose();
+      out.textContent = [
+        "瀏覽器：" + d.userAgent,
+        "支援語音合成：" + (d.supported ? "是" : "否"),
+        `語音清單：${d.voiceCount} 個，語言 ${d.langs.join(", ") || "（無）"}`,
+        "日文語音：" + (d.jaVoices.length ? "\n  " + d.jaVoices.join("\n  ") : "（無）"),
+        "選定語音：" + (d.selected || "（無，將使用系統預設）"),
+        "狀態：" + (d.state ? `speaking=${d.state.speaking} pending=${d.state.pending} paused=${d.state.paused}` : "—"),
+        "最後錯誤：" + (d.lastError || "（無）"),
+        "最近事件：" + (d.events.length ? "\n  " + d.events.map((e) => JSON.stringify(e)).join("\n  ") : "（無）"),
+      ].join("\n");
+    };
+    $("#diag-test").addEventListener("click", () => {
+      say(["こんにちは"], false, { onEnd: render, onError: render });
+      render();
+      setTimeout(render, 3000); // 若沒有任何事件，3 秒後可看到 no-start 等結果
+    });
+    $("#diag-refresh").addEventListener("click", render);
+    $("#diag-copy").addEventListener("click", () => {
+      render();
+      if (navigator.clipboard) navigator.clipboard.writeText(out.textContent).catch(() => {});
+    });
+    render();
+  }
+
+  return { applyResult, accuracy, initDisplay, renderReadings, say, bindPlayButtons, createStats, initDiagnostics };
 })();
 
 if (typeof module !== "undefined") module.exports = LearnUI;
