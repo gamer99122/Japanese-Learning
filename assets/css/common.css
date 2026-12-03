@@ -81,5 +81,6 @@ input, select {
   color: var(--text); background: var(--bg);
   border: 1px solid var(--border); border-radius: var(--radius);
 }
+.site-footer { text-align: center; color: var(--muted); font-size: .85rem; padding: 1rem var(--gap) 2rem; }
 .muted { color: var(--muted); }
 [hidden] { display: none !important; }
