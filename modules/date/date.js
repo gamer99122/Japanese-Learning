@@ -25,7 +25,9 @@
 
   function renderReadings(el, t) {
     const d = DateData.describe(t.y, t.m, t.d);
-    renderBlocks(el, [["西曆", d.seiyo], ["和曆（年號）", d.wareki]]);
+    const now = new Date();
+    const future = t.y > now.getFullYear() || (t.y === now.getFullYear() && (t.m > now.getMonth() + 1 || (t.m === now.getMonth() + 1 && t.d > now.getDate())));
+    renderBlocks(el, [["西曆", d.seiyo], [future ? "和曆（假設令和延續）" : "和曆（年號）", d.wareki]]);
   }
 
   // ---------- 自由學習 ----------

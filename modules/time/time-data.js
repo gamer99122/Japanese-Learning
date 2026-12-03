@@ -91,8 +91,8 @@ const TimeData = (() => {
 
   // 時段單字表
   const PERIODS = [
-    { ja: "午前", kana: "ごぜん", romaji: "gozen", zh: "上午（中午以前）" },
-    { ja: "午後", kana: "ごご", romaji: "gogo", zh: "下午（中午以後）" },
+    { ja: "午前", kana: "ごぜん", romaji: "gozen", zh: "中午以前（含凌晨）" },
+    { ja: "午後", kana: "ごご", romaji: "gogo", zh: "中午以後（含傍晚、夜間）" },
     { ja: "朝", kana: "あさ", romaji: "asa", zh: "早上" },
     { ja: "昼", kana: "ひる", romaji: "hiru", zh: "中午、白天" },
     { ja: "夕方", kana: "ゆうがた", romaji: "yūgata", zh: "傍晚" },
