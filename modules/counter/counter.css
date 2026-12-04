@@ -10,3 +10,7 @@
 [data-jmode="kana"] .counter-list .cell b { display: none; }
 [data-jmode="kana"] .counter-list .cell .kana { font-size: 1.1rem; font-weight: 700; color: var(--text); }
 [data-jmode="hide"] .counter-list .cell b, [data-jmode="hide"] .counter-list .cell .kana { display: none; }
+.beginner-tips { margin-bottom: 1rem; padding: .65rem .8rem; border: 0; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: var(--accent-soft); }
+.beginner-tips summary { min-height: 44px; }
+.beginner-tips ol { margin: .4rem 0 0; padding-left: 1.5rem; }
+.beginner-tips li + li { margin-top: .5rem; }
