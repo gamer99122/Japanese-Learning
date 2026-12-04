@@ -1,0 +1,21 @@
+.notes { max-width: 760px; padding-bottom: 2rem; }
+.intro { margin: .5rem 0 1rem; }
+.note-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.note-nav a { display: inline-flex; align-items: center; min-height: 44px; padding: .35rem .8rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); text-decoration: none; font-weight: 600; }
+.note-section { scroll-margin-top: 5rem; }
+.note-section h2 { font-size: 1.35rem; }
+.note-section h3 { font-size: 1.05rem; margin-top: 1.25rem; }
+.note-section p { margin: .6rem 0; }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin: 1rem 0; }
+.form-grid > div { min-width: 0; padding: .7rem; border: 1px solid var(--border); border-radius: 9px; background: var(--bg); }
+.form-grid dt { color: var(--muted); font-size: .85rem; }
+.form-grid dd { margin: .1rem 0 0; }
+.form-grid dd[lang="ja"] { font-size: 1.1rem; font-weight: 700; overflow-wrap: anywhere; }
+.note-tip { padding: .65rem .8rem; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 8px 8px 0; }
+.recall-list { border-top: 1px solid var(--border); }
+.recall-list details { border-bottom: 1px solid var(--border); padding: 0; }
+.recall-list summary { padding: .75rem .2rem; min-height: 44px; }
+.recall-list .answer { margin: .5rem 0 .8rem; font-size: 1.25rem; font-weight: 700; line-height: 2.1; }
+rt { color: var(--muted); font-size: .58em; font-weight: 500; }
+.sources { font-size: .9rem; }
+@media (max-width: 480px) { .form-grid { grid-template-columns: 1fr; } }
