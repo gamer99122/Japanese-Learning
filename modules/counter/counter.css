@@ -1,0 +1,12 @@
+#panel-free .controls { grid-template-columns: 1fr 1fr; }
+#panel-free .controls button { grid-column: 1 / -1; }
+.counter-use { margin: .1rem 0 .5rem; color: var(--muted); }
+.counter-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(135px, 1fr)); gap: .5rem; margin: .5rem 0; padding: 0; list-style: none; }
+.counter-list .cell { width: 100%; height: 100%; }
+.counter-list .cell b { font-size: 1.1rem; }
+#quiz-hint { margin: 0; }
+#panel-listen .answer-form select { width: 100%; }
+.tabs .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+[data-jmode="kana"] .counter-list .cell b { display: none; }
+[data-jmode="kana"] .counter-list .cell .kana { font-size: 1.1rem; font-weight: 700; color: var(--text); }
+[data-jmode="hide"] .counter-list .cell b, [data-jmode="hide"] .counter-list .cell .kana { display: none; }

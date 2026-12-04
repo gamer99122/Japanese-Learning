@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#059669">
+  <title>數量詞學習｜日本語学習</title>
+  <link rel="stylesheet" href="../../assets/css/common.css">
+  <link rel="stylesheet" href="../../assets/css/learn.css">
+  <link rel="stylesheet" href="counter.css">
+  <script src="../../assets/js/storage.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="btn btn-sm" href="../../index.html">← 首頁</a>
+    <div class="title"><h1>數量詞學習</h1></div>
+    <button id="theme-toggle" class="btn btn-sm" type="button" aria-label="切換深色／淺色模式"></button>
+  </header>
+  <main class="container">
+    <div class="toggles" role="group" aria-label="顯示設定">
+      <label><input type="checkbox" data-show="kana" checked> 平假名</label>
+      <label><input type="checkbox" data-show="romaji" checked> 羅馬拼音</label>
+      <label><input type="checkbox" data-show="zh" checked> 中文意思</label>
+    </div>
+    <div class="toggles"><label>日文顯示
+      <select id="jmode">
+        <option value="full">漢字＋讀音</option>
+        <option value="kana">只顯示假名</option>
+        <option value="hide">隱藏日文</option>
+      </select></label></div>
+    <p id="speech-msg" class="notice" role="status"></p>
+
+    <section id="panel-free" class="panel" aria-label="自由學習">
+      <div class="card controls">
+        <label>數量詞 <select id="sel-counter"></select></label>
+        <label>數量 <select id="sel-number"></select></label>
+        <button id="btn-random" class="btn" type="button">隨機一題</button>
+      </div>
+      <div id="free-reading"></div>
+    </section>
+
+    <section id="panel-quiz" class="panel" aria-label="隨機測驗" hidden>
+      <div class="card stage"><p class="muted">看中文和日文寫法，試著說出讀音。</p><div id="quiz-prompt" class="digital" lang="ja"></div><p id="quiz-hint" class="muted"></p></div>
+      <div class="card controls">
+        <button id="quiz-reveal" class="btn btn-primary" type="button">查看答案</button>
+        <span id="quiz-judge" hidden>
+          <button id="quiz-right" class="btn" type="button">✅ 答對了</button>
+          <button id="quiz-wrong" class="btn" type="button">❌ 答錯了</button>
+        </span>
+        <button id="quiz-next" class="btn btn-primary" type="button" hidden>下一題</button>
+      </div>
+      <div id="quiz-reading" hidden></div>
+    </section>
+
+    <section id="panel-listen" class="panel" aria-label="聽力練習" hidden>
+      <div class="card controls">
+        <p class="muted">聽日文，選出數量詞與 1～10 的數字。</p>
+        <button id="l-play" class="btn" type="button">▶ 重新播放</button>
+        <button id="l-slow" class="btn" type="button">🐢 慢速播放</button>
+        <form id="l-form" class="answer-form">
+          <label>數量詞 <select id="l-counter" required></select></label>
+          <label>數字 <select id="l-number" required></select></label>
+          <button id="l-submit" class="btn btn-primary" type="submit">送出</button>
+        </form>
+        <p id="l-result" role="status"></p>
+        <div class="l-extra">
+          <button id="l-reveal" class="btn btn-sm" type="button">看答案（不計分）</button>
+          <button id="l-next" class="btn btn-sm btn-primary" type="button" disabled>下一題並播放</button>
+        </div>
+      </div>
+      <div id="listen-reading" hidden></div>
+    </section>
+
+    <section class="card stats">
+      <h2>學習紀錄</h2>
+      <p>答對 <strong id="stat-correct">0</strong> ｜ 答錯 <strong id="stat-wrong">0</strong> ｜ 正確率 <strong id="stat-rate">－</strong></p>
+      <button id="stat-reset" class="btn btn-sm" type="button">重置學習紀錄</button>
+    </section>
+
+    <section class="card help" aria-label="數量詞速查">
+      <h2>數量詞速查</h2>
+      <p class="muted">展開一種量詞，點讀音卡片即可播放。每組包含 1～10 和「幾」。</p>
+      <div id="counter-reference"></div>
+      <details>
+        <summary>「冊」與「本」怎麼分？</summary>
+        <p>書、雜誌用「冊」：一冊（いっさつ）。筆、瓶子、傘等細長物用「本」：一本（いっぽん）。中文都可能說「一本」，日文量詞依物品形狀或用途而不同。</p>
+      </details>
+      <details>
+        <summary>語音診斷（聽不到聲音時使用）</summary>
+        <div class="controls">
+          <button id="diag-test" class="btn btn-sm" type="button">▶ 測試播放「こんにちは」</button>
+          <button id="diag-refresh" class="btn btn-sm" type="button">重新檢查</button>
+          <button id="diag-copy" class="btn btn-sm" type="button">複製結果</button>
+        </div>
+        <pre id="diag-out" class="diag"></pre>
+      </details>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="學習模式">
+    <button class="btn" aria-pressed="true" data-mode="free" type="button">自由學習</button>
+    <button class="btn" aria-pressed="false" data-mode="quiz" type="button">隨機測驗</button>
+    <button class="btn" aria-pressed="false" data-mode="listen" type="button">聽力練習</button>
+  </nav>
+
+  <script src="../../assets/js/speech.js"></script>
+  <script src="../../assets/js/learn-ui.js"></script>
+  <script src="counter-data.js"></script>
+  <script src="counter.js"></script>
+</body>
+</html>

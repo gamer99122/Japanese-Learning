@@ -1,11 +1,12 @@
 // 全站共用：深色／淺色模式、首頁模組卡片
 // 新增學習模組時，只需在 MODULES 加一筆（path 相對於首頁 index.html）
 // 每次發佈新內容時手動更新這個日期（YYYY-MM-DD）
-const SITE_UPDATED = "2026-12-03";
+const SITE_UPDATED = "2026-12-04";
 
 const MODULES = [
   { icon: "🕐", name: "時間學習", desc: "互動時鐘、整點與分鐘讀音、隨機測驗與聽力練習。", path: "modules/time/index.html" },
   { icon: "📅", name: "日期學習", desc: "年、月、日、星期與年號的讀法，含月曆、隨機測驗與聽力練習。", path: "modules/date/index.html" },
+  { icon: "🔢", name: "數量詞學習", desc: "八種常見量詞的 1～10、疑問詞、音變與聽力練習。", path: "modules/counter/index.html" },
 ];
 
 (() => {

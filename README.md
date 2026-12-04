@@ -1,7 +1,7 @@
 # 日本語学習 — 個人日文互動學習平台
 
 純 HTML5 / CSS3 / 原生 JavaScript 的靜態網站，無後端、無建置流程，可直接部署到 GitHub Pages。
-目前有兩個學習模組：**時間學習**、**日期學習**（年月日、星期、年號；範圍 1900～2100 年）。
+目前有三個學習模組：**時間學習**、**日期學習**（年月日、星期、年號；範圍 1900～2100 年）、**數量詞學習**。
 
 ## 目錄結構
 
@@ -20,6 +20,7 @@ japanese-learning/
 │   ├── index.html / time.css / time.js
 │   └── time-data.js        純函式：讀音、指針角度、答案判定（可在 Node 測試）
 ├── modules/date/           日期學習模組（結構同 time，date-data.js 為純函式）
+├── modules/counter/        數量詞學習模組（～つ、人、枚、台、個、冊、匹、本）
 └── tests/                  time.test.js、date.test.js、romaji.js（測試用假名轉羅馬拼音）
 ```
 
@@ -32,6 +33,7 @@ japanese-learning/
   - **聽力練習**：聽日文（隨機 24 或 12 小時制說法），輸入 24 小時制的時與分，自動判定。
   - 可獨立隱藏平假名／羅馬拼音／中文，並切換「漢字＋讀音／只顯示假名／隱藏日文」；播放時會逐段（時／分）高亮正在念的部分；頁面下方有速查表、時段單字、助詞「に」說明；成績可重置。
 - 所有設定與成績只存在本機瀏覽器（localStorage），不同步。
+- 數量詞學習：八種常見量詞各有 1～10 與「幾」的讀法，可自由選擇、點速查卡播放、隨機測驗與聽力練習。書本用「冊（さつ）」，細長物用「本（ほん）」。
 
 ## 部署到 GitHub Pages
 
@@ -51,6 +53,7 @@ japanese-learning/
 node tests/time.test.js
 node tests/date.test.js
 node tests/speech.test.js
+node tests/counter.test.js
 ```
 
 結果：通過。內容包含
@@ -60,6 +63,7 @@ node tests/speech.test.js
 - 答案判定、答對／答錯／正確率計算；
 - 日期：1900-01-01～2100-12-31 共 73,414 個日期的西曆／和曆讀音、星期（獨立演算法）、年號邊界、閏年；
 - 語音服務：以假的 speechSynthesis 驗證語音清單為空／無日文語音的狀態、cancel／resume 呼叫時機、錯誤回報、舊播放回呼失效、no-start 偵測（不驗證真實聲音）；
+- 數量詞：八種量詞共 88 筆讀法（含疑問詞）、特殊音變與輸入邊界；
 - 所有 HTML 的 `href`／`src` 皆為存在的相對路徑（GitHub Pages 子路徑安全）。
 
 ## 功能限制與未自動測試的部分
