@@ -7,7 +7,7 @@ const MODULES = [
   { icon: "🕐", name: "時間學習", desc: "互動時鐘、整點與分鐘讀音、隨機測驗與聽力練習。", path: "modules/time/index.html" },
   { icon: "📅", name: "日期學習", desc: "年、月、日、星期與年號的讀法，含月曆、隨機測驗與聽力練習。", path: "modules/date/index.html" },
   { icon: "🔢", name: "數量詞學習", desc: "八種常見量詞的 1～10、疑問詞、音變與聽力練習。", path: "modules/counter/index.html" },
-  { icon: "📝", name: "禮貌體文法筆記", desc: "ます型、な形容詞、い形容詞的規則與可展開的回想例句。", path: "modules/grammar/index.html" },
+  { icon: "📝", name: "禮貌體文法筆記", desc: "從例句練習ます型、な形容詞、い形容詞的常用說法。", path: "modules/grammar/index.html" },
 ];
 
 (() => {
